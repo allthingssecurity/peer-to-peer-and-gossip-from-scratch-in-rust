@@ -1,12 +1,18 @@
 //! `hearsay`: a village notice board without a server.
 #![allow(dead_code)] // some parts are waiting for a later chapter
 mod board;
+mod crew;
 mod dice;
 mod post;
+mod pretend;
 mod rumour;
+mod watch;
 
 use board::{Board, Card};
+use crew::State;
+use pretend::house;
 use rumour::Village;
+use watch::Watch;
 
 fn main() {
     let words: Vec<String> = std::env::args().skip(1).collect();
@@ -33,6 +39,10 @@ fn main() {
             compare(from(members), from(lose))
         }
         ["board"] => two_boards(),
+        ["watch"] => switched_off(),
+        ["watch", "lose", lose, "helpers", helpers] => {
+            alarms(from(lose), from(helpers));
+        }
         _ => {
             println!("I don't know this command. The chapters show how");
             println!("each one is written.");
@@ -116,4 +126,47 @@ fn two_boards() {
         "your note about the glove: number {}, taken down",
         glove.number
     );
+}
+
+/// Member 7 is switched off, and later on again.
+fn switched_off() {
+    let mut watch = Watch::new(20, 0, 3, 1);
+    watch.run(20_000);
+    println!("20.0  member 7 is switched off");
+    watch.off[7] = true;
+    watch.run(60_000);
+    let line = |watch: &Watch, state, from, what| {
+        let times = watch.noted(7, state, from);
+        let seconds = |time: Option<&u64>| *time.unwrap() as f64 / 1000.0;
+        let (first, last) = (times.iter().min(), times.iter().max());
+        println!("{:.1}  the first one notes: {what}", seconds(first));
+        println!("{:.1}  the last one notes: {what}", seconds(last));
+    };
+    line(&watch, State::Doubted, 20_000, "doubted");
+    line(&watch, State::Gone, 20_000, "gone");
+    println!("60.0  member 7 is switched on");
+    watch.off[7] = false;
+    watch.run(100_000);
+    line(&watch, State::Here, 60_000, "here");
+}
+
+/// An hour in which nobody is switched off. Each alarm is a false one.
+fn alarms(lose: usize, helpers: usize) {
+    let mut watch = Watch::new(20, lose, helpers, 1);
+    watch.run(3_600_000);
+    let (mut doubts, mut gone) = (0, 0);
+    for who in 0..20 {
+        let mut notes: Vec<(u32, State)> = vec![];
+        for crew in &watch.crews {
+            let about = crew.diary.iter().filter(|(_, n)| n.who == house(who));
+            notes.extend(about.map(|(_, n)| (n.count, n.state)));
+        }
+        notes.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        notes.dedup();
+        doubts += notes.iter().filter(|n| n.1 == State::Doubted).count();
+        gone += notes.iter().filter(|n| n.1 == State::Gone).count();
+    }
+    println!("checks:  {}", 3600 * 20);
+    println!("doubted: {doubts}");
+    println!("gone:    {gone}");
 }
