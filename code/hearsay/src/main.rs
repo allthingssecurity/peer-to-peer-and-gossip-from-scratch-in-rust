@@ -6,8 +6,11 @@ mod dice;
 mod finder;
 mod post;
 mod pretend;
+mod purse;
 mod router;
 mod rumour;
+mod seal;
+mod sha256;
 mod watch;
 
 use board::{Board, Card};
@@ -17,6 +20,10 @@ use finder::Valley;
 use pretend::house;
 use rumour::Village;
 use watch::Watch;
+
+pub fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
 
 fn main() {
     let words: Vec<String> = std::env::args().skip(1).collect();
@@ -51,6 +58,7 @@ fn main() {
         ["find", members, "off", off] => find(from(members), from(off)),
         ["router"] => meet([false, false]),
         ["router", "strict"] => meet([true, true]),
+        ["seal"] => seals(),
         _ => {
             println!("I don't know this command. The chapters show how");
             println!("each one is written.");
@@ -236,4 +244,28 @@ fn meet(strict: [bool; 2]) {
             "you have not met"
         }
     );
+}
+
+fn seals() {
+    let keys = seal::Keys::new([7; 32]);
+    let mut card = Card {
+        title: format!("{}: Bread", keys.name()),
+        number: 1,
+        text: Some("on Saturday".to_string()),
+        seal: vec![],
+    };
+    keys.seal(&mut card);
+    println!("Ben's name: {}", keys.name());
+    println!("the seal has {} bytes", card.seal.len());
+    println!("the card as it was: {}", verdict(&card));
+    card.text = Some("on Sunday".to_string());
+    println!("with another day:   {}", verdict(&card));
+}
+
+fn verdict(card: &Card) -> &'static str {
+    if seal::fits(card) {
+        "it fits"
+    } else {
+        "refused"
+    }
 }
