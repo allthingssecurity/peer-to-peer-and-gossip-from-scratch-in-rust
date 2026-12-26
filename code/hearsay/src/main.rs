@@ -3,6 +3,7 @@
 mod board;
 mod crew;
 mod dice;
+mod finder;
 mod post;
 mod pretend;
 mod rumour;
@@ -10,6 +11,8 @@ mod watch;
 
 use board::{Board, Card};
 use crew::State;
+use dice::Dice;
+use finder::Valley;
 use pretend::house;
 use rumour::Village;
 use watch::Watch;
@@ -43,6 +46,8 @@ fn main() {
         ["watch", "lose", lose, "helpers", helpers] => {
             alarms(from(lose), from(helpers));
         }
+        ["find", members] => find(from(members), 0),
+        ["find", members, "off", off] => find(from(members), from(off)),
         _ => {
             println!("I don't know this command. The chapters show how");
             println!("each one is written.");
@@ -169,4 +174,51 @@ fn alarms(lose: usize, helpers: usize) {
     println!("checks:  {}", 3600 * 20);
     println!("doubted: {doubts}");
     println!("gone:    {gone}");
+}
+
+fn find(members: usize, off: usize) {
+    let mut dice = Dice(1);
+    let mut valley = Valley::new(members, &mut dice);
+    let book: usize = valley.books.iter().map(|book| book.len()).sum();
+    println!("names in each book: {}", book / members);
+    for place in &mut valley.off {
+        *place = dice.percent(off);
+    }
+    let (mut all, mut found, mut most, mut photos) = (0, 0, 0, 0);
+    for search in 0..1000 {
+        let on =
+            |m: &u64| !valley.off[valley.members.binary_search(m).unwrap()];
+        let start = loop {
+            let member = valley.members[dice.below(members)];
+            if on(&member) {
+                break member;
+            }
+        };
+        let wanted = dice.roll();
+        // The photo was given to the three nearest, before anybody left.
+        let keepers = valley.keepers(wanted);
+        let (nearest, asked) = valley.find(start, wanted);
+        let has = |a: &(u64, bool)| a.1 && keepers.contains(&a.0);
+        photos += asked.iter().any(has) as usize;
+        if search == 0 && off == 0 {
+            println!("wanted     {wanted:016x}");
+            let mut best = u64::MAX;
+            for (member, _) in &asked {
+                let away = finder::distance(*member, wanted);
+                if away < best {
+                    println!("ask        {member:016x}");
+                    best = away;
+                }
+            }
+        }
+        all += asked.len();
+        most = most.max(asked.len());
+        found += (nearest == valley.nearest(wanted)) as usize;
+    }
+    println!("nearest member found: {found} of 1000");
+    println!("photo found: {photos} of 1000");
+    println!(
+        "asked on average: {:.1}, at most: {most}",
+        all as f64 / 1000.0
+    );
 }
