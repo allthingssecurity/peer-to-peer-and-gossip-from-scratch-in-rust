@@ -6,6 +6,7 @@ mod dice;
 mod finder;
 mod post;
 mod pretend;
+mod router;
 mod rumour;
 mod watch;
 
@@ -48,6 +49,8 @@ fn main() {
         }
         ["find", members] => find(from(members), 0),
         ["find", members, "off", off] => find(from(members), from(off)),
+        ["router"] => meet([false, false]),
+        ["router", "strict"] => meet([true, true]),
         _ => {
             println!("I don't know this command. The chapters show how");
             println!("each one is written.");
@@ -220,5 +223,17 @@ fn find(members: usize, off: usize) {
     println!(
         "asked on average: {:.1}, at most: {most}",
         all as f64 / 1000.0
+    );
+}
+
+fn meet(strict: [bool; 2]) {
+    let met = router::meet(strict, |line| println!("{line}"));
+    println!(
+        "{}",
+        if met {
+            "you have met"
+        } else {
+            "you have not met"
+        }
     );
 }
