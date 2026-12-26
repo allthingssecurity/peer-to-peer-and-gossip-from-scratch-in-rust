@@ -1,0 +1,51 @@
+ping london us-east 86.904 ms
+ping london mumbai 335.456 ms
+ping london sydney 274.021 ms
+ping mumbai us-east 278.661 ms
+ping mumbai sydney 150.737 ms
+ping sydney us-east 197.107 ms
+PIN london 1798252750.561
+PIN sydney 1798252758.479
+OFF london 1798252767.694
+PIN mumbai 1798252769.335
+ON london 1798252780.469
+== london
+1798252680.034   london:7001 (you)
+1798252686.403   us-east:7001
+1798252686.406   mumbai:7001
+1798252692.399   sydney:7001
+1798252752.192   2f0753ae: Bread: on Saturday  (number 1)
+1798252759.909   358dc685: Fair: on Sunday  (number 1)
+1798252788.000   london:7001 (you)
+1798252788.002   us-east:7001
+1798252788.005   sydney:7001
+1798252788.007   mumbai:7001
+1798252788.010   2f0753ae: Bread: on Saturday  (number 1)
+1798252788.012   358dc685: Fair: on Sunday  (number 1)
+1798252788.014   c9a2ae9c: Glove: found at the well  (number 1)
+== us-east
+1798252687.499   us-east:7001 (you)
+1798252687.502   london:7001
+1798252687.504   mumbai:7001
+1798252693.313   sydney:7001
+1798252751.017   2f0753ae: Bread: on Saturday  (number 1)
+1798252759.007   358dc685: Fair: on Sunday  (number 1)
+1798252770.008   c9a2ae9c: Glove: found at the well  (number 1)
+== mumbai
+1798252688.509   mumbai:7001 (you)
+1798252688.511   us-east:7001
+1798252688.513   london:7001
+1798252691.614   sydney:7001
+1798252751.485   2f0753ae: Bread: on Saturday  (number 1)
+1798252759.302   358dc685: Fair: on Sunday  (number 1)
+1798252770.184   c9a2ae9c: Glove: found at the well  (number 1)
+== sydney
+1798252692.767   sydney:7001 (you)
+1798252692.769   us-east:7001
+1798252692.771   mumbai:7001
+1798252692.773   london:7001
+1798252752.257   2f0753ae: Bread: on Saturday  (number 1)
+1798252758.707   358dc685: Fair: on Sunday  (number 1)
+1798252769.719   c9a2ae9c: Glove: found at the well  (number 1)
+deleting
+left:        0 machines,        0 disks,        0 networks

@@ -1,9 +1,11 @@
 //! `hearsay`: a village notice board without a server.
-#![allow(dead_code)] // some parts are waiting for a later chapter
 mod board;
 mod crew;
 mod dice;
 mod finder;
+mod letter;
+mod member;
+mod net;
 mod post;
 mod pretend;
 mod purse;
@@ -17,7 +19,7 @@ use board::{Board, Card};
 use crew::State;
 use dice::Dice;
 use finder::Valley;
-use pretend::house;
+use pretend::{Addr, house};
 use rumour::Village;
 use watch::Watch;
 
@@ -59,6 +61,14 @@ fn main() {
         ["router"] => meet([false, false]),
         ["router", "strict"] => meet([true, true]),
         ["seal"] => seals(),
+        ["village", members] => stop_on(net::village(from(members).max(4))),
+        ["join", at] => stop_on(net::join(addr(at), None, None)),
+        ["join", at, other] => {
+            stop_on(net::join(addr(at), Some(addr(other)), None));
+        }
+        ["join", at, other, "as", me] => {
+            stop_on(net::join(addr(at), Some(addr(other)), Some(addr(me))));
+        }
         _ => {
             println!("I don't know this command. The chapters show how");
             println!("each one is written.");
@@ -69,6 +79,18 @@ fn main() {
 fn from(word: &str) -> usize {
     word.parse().unwrap_or_else(|_| {
         eprintln!("{word} is not a number");
+        std::process::exit(1)
+    })
+}
+
+/// `7001` is short for port 7001 on this computer.
+fn addr(word: &str) -> Addr {
+    let long = match word.contains(':') {
+        true => word.to_string(),
+        false => format!("127.0.0.1:{word}"),
+    };
+    long.parse().unwrap_or_else(|_| {
+        eprintln!("{word} is not an address");
         std::process::exit(1)
     })
 }
