@@ -51,6 +51,19 @@ impl Village {
             }
         }
     }
+
+    /// Everybody compares notes with one other. Then both know.
+    pub fn compare(&mut self) {
+        let before = self.knows.clone();
+        for me in 0..before.len() {
+            if let Some(other) = self.post()
+                && (before[me] || before[other])
+            {
+                self.knows[me] = true;
+                self.knows[other] = true;
+            }
+        }
+    }
 }
 
 #[cfg(test)]
@@ -62,6 +75,15 @@ mod tests {
         let mut village = Village::new(1000, usize::MAX, 0, 1);
         for _ in 0..40 {
             village.tell(1, usize::MAX);
+        }
+        assert_eq!(village.count(), 1000);
+    }
+
+    #[test]
+    fn comparing_reaches_everybody_though_half_is_lost() {
+        let mut village = Village::new(1000, 0, 50, 1);
+        for _ in 0..40 {
+            village.compare();
         }
         assert_eq!(village.count(), 1000);
     }
