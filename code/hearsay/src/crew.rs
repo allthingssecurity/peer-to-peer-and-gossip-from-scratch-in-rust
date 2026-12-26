@@ -123,7 +123,7 @@ impl Crew {
     fn learn(&mut self, news: News, now: u64) {
         if news.who == self.me {
             if news.state != State::Here && news.count >= self.count {
-                self.count = news.count + 1;
+                self.count = news.count.saturating_add(1);
             }
             return;
         }
@@ -266,6 +266,8 @@ impl Crew {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+    use crate::pretend::house;
     use crate::watch::Watch;
 
     #[test]
@@ -284,5 +286,17 @@ mod tests {
         watch.off[7] = false;
         watch.run(80_000);
         assert!(watch.crews.iter().all(|c| c.here().len() == 19));
+    }
+
+    #[test]
+    fn the_largest_number_does_no_harm() {
+        let mut crew = Crew::new(house(0));
+        let lie = News {
+            who: crew.me,
+            count: u32::MAX,
+            state: State::Gone,
+        };
+        crew.learn(lie, 0);
+        assert_eq!(crew.count, u32::MAX);
     }
 }
