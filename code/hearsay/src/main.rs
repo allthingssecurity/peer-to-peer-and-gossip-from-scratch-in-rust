@@ -1,9 +1,11 @@
 //! `hearsay`: a village notice board without a server.
 #![allow(dead_code)] // some parts are waiting for a later chapter
+mod board;
 mod dice;
 mod post;
 mod rumour;
 
+use board::{Board, Card};
 use rumour::Village;
 
 fn main() {
@@ -30,6 +32,7 @@ fn main() {
         ["compare", members, "lose", lose] => {
             compare(from(members), from(lose))
         }
+        ["board"] => two_boards(),
         _ => {
             println!("I don't know this command. The chapters show how");
             println!("each one is written.");
@@ -89,4 +92,28 @@ fn compare(members: usize, lose: usize) {
         round += 1;
         println!("{round:5}  {}", village.count());
     }
+}
+
+fn two_boards() {
+    let show = |who: &str, board: &Board| {
+        println!("{who}");
+        board.show().iter().for_each(|line| println!("  {line}"));
+    };
+    let (mut ben, mut you) = (Board::default(), Board::default());
+    ben.write("Bread", Some("on Friday"));
+    ben.write("Glove", Some("found at the well"));
+    ben.compare(&mut you);
+    ben.write("Bread", Some("on Saturday"));
+    ben.write("Glove", None);
+    you.write("Fair", Some("on Sunday"));
+    show("Ben, before", &ben);
+    show("you, before", &you);
+    ben.compare(&mut you);
+    show("Ben, afterwards", &ben);
+    show("you, afterwards", &you);
+    let glove: &Card = &you.cards["Glove"];
+    println!(
+        "your note about the glove: number {}, taken down",
+        glove.number
+    );
 }
